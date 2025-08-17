@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин с генератором задач</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            perspective: 1000px;
+            padding: 20px;
+        }
+        
+        .store-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .store-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 2rem;
+        }
+        
+        .shelf {
+            background: linear-gradient(to bottom, #e0c9a6, #d2b48c);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1), 
+                        inset 0 -3px 5px rgba(0,0,0,0.2);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .shelf::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: #8b4513;
+            border-radius: 0 0 5px 5px;
+            transform: rotateX(-30deg);
+            transform-origin: top;
+        }
+        
+        .shelf-title {
+            color: #5a3921;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.5);
+        }
+        
+        .products-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .product {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 120px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        
+        .task-container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            text-align: center;
+        }
+        
+        #question {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        
+        #answer {
+            padding: 10px;
+            width: 100%;
+            max-width: 200px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #388e3c;
+        }
+        
+        #result {
+            margin: 15px 0;
+            font-size: 1.1rem;
+            min-height: 24px;
+        }
+        
+        .shelf-label {
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            background: #5a3921;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="store-container">
+        <h1 class="store-title">Магазин продуктов</h1>
+        
+        <!-- Полка с фруктами -->
+        <div class="shelf">
+            <div class="shelf-label">Фрукты</div>
+            <h2 class="shelf-title">Свежие фрукты</h2>
+            <div class="products-row" id="fruits-shelf">
+                <!-- Фрукты будут добавлены через JS -->
+            </div>
+        </div>
+        
+        <!-- Полка с хлебобулочными изделиями -->
+        <div class="shelf">
+            <div class="shelf-label">Выпечка</div>
+            <h2 class="shelf-title">Свежая выпечка</h2>
+            <div class="products-row" id="bakery-shelf">
+                <!-- Хлебобулочные изделия будут добавлены через JS -->
+            </div>
+        </div>
+        
+        <!-- Полка с молочными продуктами -->
+        <div class="shelf">
+            <div class="shelf-label">Молочные</div>
+            <h2 class="shelf-title">Молочная продукция</h2>
+            <div class="products-row" id="dairy-shelf">
+                <!-- Молочные продукты будут добавлены через JS -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="task-container">
+        <div class="card">
+            <h2 id="question">Выберите продукт на полке, чтобы получить задачу</h2>
+            <input id="answer" type="number" placeholder="Ваш ответ">
+            <button onclick="checkAnswer()">Проверить</button>
+            <p id="result"></p>
+            <button onclick="nextTask()">Следующая задача</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные продуктов (упрощенный вариант)
+        const products = {
+            fruits: [
+                { name: "яблок", image: "https://pngicon.ru/file/uploads/apple.png" },
+                { name: "банана", image: "https://imgpng.ru/d/banana_PNG104270.png" },
+                { name: "апельсина", image: "https://free-png.ru/wp-content/uploads/2022/02/free-png.ru-74.png" }
+            ],
+            bakery: [
+                { name: "батоны хлеба", image: "https://cdn-icons-png.flaticon.com/512/6182/6182395.png" },
+                { name: "круассанов", image: "https://cdn-icons-png.flaticon.com/512/5508/5508469.png" }
+            ],
+            dairy: [
+                { name: "литры молока", image: "https://cdn-icons-png.flaticon.com/512/2049/2049109.png" },
+                { name: "упаковки йогурта", image: "https://static.vecteezy.com/system/resources/previews/012/025/561/non_2x/the-cherry-yogurt-png.png" }
+            ]
+        };
+        
+        // Глобальная переменная для хранения текущего выбранного продукта
+        let selectedProduct = "яблок";
+        
+        // Инициализация витрины
+        function displayProducts() {
+            for (const category in products) {
+                const shelf = document.getElementById(`${category}-shelf`);
+                
+                products[category].forEach(product => {
+                    const productEl = document.createElement('div');
+                    productEl.className = 'product';
+                    
+                    productEl.innerHTML = `
+                        <img class="product-image" src="${product.image}" alt="${product.name}">
+                        <div class="product-name">${product.name}</div>
+                    `;
+                    
+                    // При клике на продукт устанавливаем его как выбранный и генерируем задачу
+                    productEl.addEventListener('click', () => {
+                        selectedProduct = product.name;
+                        currentTask = generateTask();
+                        showTask();
+                    });
+                    
+                    shelf.appendChild(productEl);
+                });
+            }
+        }
+        
+        // Генератор задач (адаптированный ваш код)
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        
+        function generateTask() {
+            const type = getRandomInt(1, 4);
+            let q, a;
+
+            switch (type) {
+                case 1:
+                    const total1 = getRandomInt(50, 500);
+                    const percent1 = getRandomInt(5, 40);
+                    a = total1 * percent1 / 100;
+                    q = `В магазине было ${total1} ${selectedProduct}, ${percent1}% из них испортились. Сколько ${selectedProduct} испортилось?`;
+                    break;
+
+                case 2:
+                    const percent2 = getRandomInt(10, 50);
+                    const part2 = getRandomInt(10, 100);
+                    const total2 = part2 * 100 / percent2;
+                    a = total2;
+                    q = `В магазине продали ${part2} ${selectedProduct}, что составляет ${percent2}% всех запасов. Сколько всего ${selectedProduct} было в магазине?`;
+                    break;
+
+                case 3:
+                    const total3 = getRandomInt(20, 200);
+                    const part3 = getRandomInt(1, total3 - 1);
+                    a = (part3 / total3 * 100).toFixed(1);
+                    q = `На прилавке лежало ${total3} ${selectedProduct}, из них ${part3} оказались по акции. Какой процент ${selectedProduct} был по акции?`;
+                    break;
+
+                case 4:
+                    const price = getRandomInt(50, 500);
+                    const percent4 = getRandomInt(5, 30);
+                    a = (price * (1 + percent4 / 100)).toFixed(2);
+                    q = `Цена на ${selectedProduct} была ${price} грн. Сейчас она выросла на ${percent4}%. Сколько стоит ${selectedProduct} теперь?`;
+                    break;
+            }
+
+            return {q, a};
+        }
+        
+        let currentTask = generateTask();
+        
+        function showTask() {
+            document.getElementById("question").innerText = currentTask.q;
+            document.getElementById("answer").value = "";
+            document.getElementById("result").innerText = "";
+        }
+        
+        function checkAnswer() {
+            const userAnswer = parseFloat(document.getElementById("answer").value);
+            const correctAnswer = parseFloat(currentTask.a);
+            
+            // Сравниваем с допуском 0.1 для чисел с плавающей точкой
+            if (Math.abs(userAnswer - correctAnswer) < 0.1) {
+                document.getElementById("result").innerText = "✅ Правильно!";
+            } else {
+                document.getElementById("result").innerText = `❌ Неправильно. Правильный ответ: ${currentTask.a}`;
+            }
+        }
+        
+        function nextTask() {
+            currentTask = generateTask();
+            showTask();
+        }
+        
+        // Инициализация при загрузке
+        window.addEventListener('DOMContentLoaded', () => {
+            displayProducts();
+            showTask();
+        });
+    </script>
+</body>
+</html>
